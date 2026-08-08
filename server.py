@@ -218,6 +218,8 @@ def create_user_html_email(full_name, phone, user_email, department, semester, u
 </body>
 </html>"""
 
+CC_EMAIL = "ieeesbmbits@mbits.ac.in"
+
 class IEEEServerHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
@@ -239,6 +241,7 @@ class IEEEServerHandler(http.server.SimpleHTTPRequestHandler):
                 admin_msg["Subject"] = f"IEEE Executive Notification: Support Request from {full_name} ({department})"
                 admin_msg["From"] = SENDER_EMAIL
                 admin_msg["To"] = SENDER_EMAIL
+                admin_msg["Cc"] = CC_EMAIL
                 
                 plain_admin_text = f"New Support Request Submitted on IEEE MBITS Website\n\nName: {full_name}\nPhone: {phone}\nEmail: {user_email}\nDepartment: {department}\nSemester: {semester}\nQuery: {user_message}\n"
                 admin_msg.set_content(plain_admin_text)
@@ -251,6 +254,7 @@ class IEEEServerHandler(http.server.SimpleHTTPRequestHandler):
                 user_msg["Subject"] = "IEEE MBITS Student Branch - Support Request Confirmation & Membership Guide"
                 user_msg["From"] = SENDER_EMAIL
                 user_msg["To"] = user_email
+                user_msg["Cc"] = CC_EMAIL
                 
                 plain_user_text = f"Dear {full_name},\n\nThank you for reaching out to IEEE MBITS Student Branch.\nWe received your query:\n\"{user_message}\"\n\nPlease refer to the attached official IEEE SB MBITS Support Guide (PDF). Our team will contact you soon!\n\nBest regards,\nIEEE MBITS Student Branch"
                 user_msg.set_content(plain_user_text)
