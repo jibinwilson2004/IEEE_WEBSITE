@@ -46,41 +46,64 @@ function showGalleryLoading() {
     `;
 }
 
-// Render gallery grid from an array of image objects
+// Render gallery grid from an array of image objects using DocumentFragment for maximum performance
 function renderGalleryGrid(images) {
     const galleryGrid = document.getElementById('galleryGrid');
     if (!galleryGrid) return;
-    galleryGrid.innerHTML = '';
 
     if (!images || images.length === 0) {
         galleryGrid.innerHTML = '<p style="text-align:center;padding:2rem;font-weight:600;">No images in gallery yet.</p>';
         return;
     }
 
+    const fragment = document.createDocumentFragment();
+
     images.forEach((image, index) => {
         const galleryItem = document.createElement('div');
         galleryItem.className = 'gallery-item brutal-card';
 
+        const container = document.createElement('div');
+        container.className = 'gallery-img-container';
+
         const img = document.createElement('img');
         img.src = image.src;
-        img.alt = image.alt || 'Gallery photo';
-        img.loading = index < 5 ? 'eager' : 'lazy';
+        img.alt = image.alt || 'IEEE MBITS Gallery Photo';
+        img.decoding = 'async';
+
+        if (index < 6) {
+            img.loading = 'eager';
+            if (index < 3) img.setAttribute('fetchpriority', 'high');
+        } else {
+            img.loading = 'lazy';
+        }
+
+        // Smooth fade-in on load
+        img.style.opacity = '0';
+        img.style.transition = 'opacity 0.25s ease-in-out';
+        img.onload = function () {
+            this.style.opacity = '1';
+        };
+
         img.onerror = function () {
-            // Silently hide broken images instead of showing error placeholder
             this.closest('.gallery-item') && (this.closest('.gallery-item').style.display = 'none');
         };
 
-        const container = document.createElement('div');
-        container.className = 'gallery-img-container';
         container.appendChild(img);
         galleryItem.appendChild(container);
-        galleryGrid.appendChild(galleryItem);
+        fragment.appendChild(galleryItem);
     });
+
+    galleryGrid.innerHTML = '';
+    galleryGrid.appendChild(fragment);
 }
 
 function loadGallery() {
     renderGalleryGrid(defaultGalleryImages);
 }
 
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', loadGallery);
+// Initialize instantly on DOMContentLoaded
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadGallery);
+} else {
+    loadGallery();
+}

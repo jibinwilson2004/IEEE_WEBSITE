@@ -417,7 +417,8 @@ document.querySelectorAll('.faq-question').forEach(question => {
 });
 
 // Hero animations matching brutalist style
-window.addEventListener('load', function () {
+// High-Performance Homepage Dual-Axis (Scroll + Mouse) Parallax Engine
+window.addEventListener('DOMContentLoaded', function () {
     const title = document.querySelector('.hero-title');
     const subtitle = document.querySelector('.hero-subtitle');
     const desc = document.querySelector('.hero-description');
@@ -433,27 +434,50 @@ window.addEventListener('load', function () {
     const parallaxItems = document.querySelectorAll('.hero-visuals [data-speed]');
 
     if (hero && parallaxItems.length) {
-        hero.addEventListener('pointermove', (event) => {
+        let mouseX = 0, mouseY = 0;
+        let targetMouseX = 0, targetMouseY = 0;
+        let scrollY = window.scrollY;
+        let ticking = false;
+
+        // Pointer move handler
+        window.addEventListener('pointermove', (event) => {
             const rect = hero.getBoundingClientRect();
-            const offsetX = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-            const offsetY = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-            const shiftX = offsetX * 36;
-            const shiftY = offsetY * 26;
-            const noiseX = offsetX * 10;
-            const noiseY = offsetY * 10;
-            const noiseStrength = Math.min(0.32, Math.max(0, Math.abs(offsetX) + Math.abs(offsetY)) * 0.16);
-            const contentX = offsetX * 18;
-            const contentY = offsetY * 12;
-            const contentRotate = offsetX * 3;
+            if (event.clientY <= rect.bottom && event.clientY >= rect.top) {
+                targetMouseX = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+                targetMouseY = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+            }
+            requestTick();
+        }, { passive: true });
+
+        // Scroll handler for scroll parallax
+        window.addEventListener('scroll', () => {
+            scrollY = window.scrollY;
+            requestTick();
+        }, { passive: true });
+
+        function requestTick() {
+            if (!ticking) {
+                requestAnimationFrame(updateParallax);
+                ticking = true;
+            }
+        }
+
+        function updateParallax() {
+            // Smooth lerp for mouse coordinates
+            mouseX += (targetMouseX - mouseX) * 0.1;
+            mouseY += (targetMouseY - mouseY) * 0.1;
+
+            const shiftX = mouseX * 36;
+            const shiftY = mouseY * 26;
+            const contentX = mouseX * 16;
+            const contentY = mouseY * 10 + scrollY * 0.08;
+            const contentRotate = mouseX * 2.5;
 
             hero.style.setProperty('--hero-shift-x', `${shiftX}px`);
             hero.style.setProperty('--hero-shift-y', `${shiftY}px`);
-            hero.style.setProperty('--hero-noise-x', `${noiseX}`);
-            hero.style.setProperty('--hero-noise-y', `${noiseY}`);
-            hero.style.setProperty('--hero-noise', `${noiseStrength}`);
 
             if (heroContent) {
-                heroContent.style.transform = `translate(${contentX}px, ${contentY}px) rotate(${contentRotate}deg)`;
+                heroContent.style.transform = `translate3d(${contentX}px, ${contentY}px, 0) rotate(${contentRotate}deg)`;
             }
 
             parallaxItems.forEach(item => {
@@ -461,31 +485,67 @@ window.addEventListener('load', function () {
                 const action = item.dataset.action || 'follow';
                 const base = item.dataset.base || '';
                 const multiplier = action === 'repel' ? -1.8 : 1.5;
-                const x = offsetX * 48 * speed * multiplier;
-                const y = offsetY * 38 * speed * multiplier;
-                const rotate = offsetX * 14 * speed * (action === 'repel' ? -1 : 1);
-                item.style.transform = `${base} translate(${x}px, ${y}px) rotate(${rotate}deg)`;
-                item.style.opacity = `${0.78 + Math.min(0.42, Math.abs(offsetX * offsetY) * 0.42)}`;
-            });
-        });
 
-        hero.addEventListener('pointerleave', () => {
-            hero.style.setProperty('--hero-shift-x', '0px');
-            hero.style.setProperty('--hero-shift-y', '0px');
-            hero.style.setProperty('--hero-noise-x', '0px');
-            hero.style.setProperty('--hero-noise-y', '0px');
-            hero.style.setProperty('--hero-noise', '0');
-            if (heroContent) {
-                heroContent.style.transform = 'translate(0px, 0px) rotate(0deg)';
-            }
-            parallaxItems.forEach(item => {
-                const base = item.dataset.base || '';
-                item.style.transform = base ? `${base} translate(0px, 0px)` : 'translate(0px, 0px)';
-                item.style.opacity = '';
+                const mx = mouseX * 50 * speed * multiplier;
+                const my = mouseY * 40 * speed * multiplier;
+                const sy = scrollY * speed * (action === 'repel' ? -0.35 : 0.45);
+                const rotate = mouseX * 14 * speed * (action === 'repel' ? -1 : 1);
+
+                item.style.transform = `${base} translate3d(${mx}px, ${my + sy}px, 0) rotate(${rotate}deg)`;
             });
-        });
+
+            ticking = false;
+        }
+
+        updateParallax();
     }
 });
+
+// Sort events array newest first by their date field
+function sortByDateDesc(events) {
+    return [...events].sort((a, b) => parseEventDate(b.date) - parseEventDate(a.date));
+}
+
+// Optimized function to render activities grid with DocumentFragment & fast decoding
+function renderActivitiesGrid(activities) {
+    const eventsGrid = document.getElementById('eventsGrid');
+    if (!eventsGrid) return;
+    const colors = ['bg-yellow', 'bg-lime', 'bg-pink', 'bg-lavender', 'bg-blue'];
+
+    const fragment = document.createDocumentFragment();
+
+    activities.forEach((activity, index) => {
+        const activityCard = document.createElement('div');
+        const colorClass = colors[index % colors.length];
+        activityCard.className = `activity-card brutal-card ${colorClass}`;
+        activityCard.setAttribute('data-activity', activity.title.toLowerCase().replace(/\s+/g, '-'));
+
+        const isTop = index < 2;
+        const loadingAttr = isTop ? 'eager' : 'lazy';
+        const priorityAttr = isTop ? 'fetchpriority="high"' : '';
+
+        activityCard.innerHTML = `
+            <div class="activity-date brutal-badge">${activity.date}</div>
+            <div class="activity-image brutal-border">
+                <img src="${activity.image}" alt="${activity.title}" decoding="async" loading="${loadingAttr}" ${priorityAttr} style="opacity: 0; transition: opacity 0.25s ease-in-out;" onload="this.style.opacity='1'" onerror="this.src='https://placehold.co/400x300/e6d5ff/000000?text=Event'; this.style.opacity='1';">
+            </div>
+            <div class="activity-content">
+                <h3>${activity.title}</h3>
+                <p>${activity.description}</p>
+            </div>
+        `;
+        fragment.appendChild(activityCard);
+    });
+
+    eventsGrid.innerHTML = '';
+    eventsGrid.appendChild(fragment);
+}
+
+// Load activities grid sorted by date
+function loadActivities() {
+    if (!document.getElementById('eventsGrid')) return;
+    renderActivitiesGrid(sortByDateDesc(activitiesData));
+}
 
 // Benefits Data with Font Awesome Icons
 const benefitsData = [
