@@ -788,41 +788,15 @@ function renderActivitiesGrid(activities) {
     });
 }
 
-// Load activities from Supabase (fallback to hardcoded if empty/error)
-async function loadActivitiesFromSupabase() {
-    // Only run if eventsGrid exists on this page
+// Load activities grid sorted by date
+function loadActivities() {
     if (!document.getElementById('eventsGrid')) return;
-
-    // Show loading state
-    const eventsGrid = document.getElementById('eventsGrid');
-    eventsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:3rem;"><p style="font-weight:600;">Loading events...</p></div>`;
-
-    try {
-        if (typeof supabaseClient === 'undefined') throw new Error('Supabase not loaded');
-
-        const { data, error } = await supabaseClient
-            .from('events')
-            .select('id, date, title, description, image')
-            .order('created_at', { ascending: false });
-
-        if (error) throw error;
-
-        if (data && data.length > 0) {
-            // Sort by the actual event date field (newest first)
-            renderActivitiesGrid(sortByDateDesc(data));
-        } else {
-            // Supabase table empty — show hardcoded defaults sorted by date
-            renderActivitiesGrid(sortByDateDesc(activitiesData));
-        }
-    } catch (err) {
-        console.warn('Supabase events fetch failed, using defaults:', err.message);
-        renderActivitiesGrid(sortByDateDesc(activitiesData));
-    }
+    renderActivitiesGrid(sortByDateDesc(activitiesData));
 }
 
 document.addEventListener('DOMContentLoaded', function () {
     createInfiniteBenefitsLoop();
-    loadActivitiesFromSupabase();
+    loadActivities();
     initAIChatbot();
 });
 

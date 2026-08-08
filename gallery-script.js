@@ -78,34 +78,8 @@ function renderGalleryGrid(images) {
     });
 }
 
-// Fetch gallery images from Supabase and MERGE with defaults
-// Defaults always show; Supabase images are appended after them
-async function loadGallery() {
-    // Render defaults immediately (fast, no waiting)
+function loadGallery() {
     renderGalleryGrid(defaultGalleryImages);
-
-    try {
-        if (typeof supabaseClient === 'undefined') return;
-
-        const { data, error } = await supabaseClient
-            .from('gallery_images')
-            .select('id, src, alt')
-            .order('created_at', { ascending: true });
-
-        if (error) {
-            console.warn('Supabase gallery error:', error.message);
-            return; // Keep showing defaults
-        }
-
-        if (data && data.length > 0) {
-            // Merge: defaults first, then admin-added images appended after
-            renderGalleryGrid([...defaultGalleryImages, ...data]);
-        }
-        // If Supabase is empty, defaults are already showing — do nothing
-    } catch (err) {
-        console.warn('Supabase gallery fetch failed, showing defaults only:', err.message);
-        // Defaults already rendered above — nothing more to do
-    }
 }
 
 // Initialize on page load
