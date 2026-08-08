@@ -14,6 +14,42 @@ window.addEventListener('load', function () {
     }
 });
 
+function initCursorPixelTrail() {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+
+    if (reducedMotion || coarsePointer) return;
+
+    let lastPixelTime = 0;
+    const pixelDelay = 32;
+
+    window.addEventListener('pointermove', (event) => {
+        if (event.pointerType && event.pointerType !== 'mouse') return;
+
+        const now = window.performance.now();
+        if (now - lastPixelTime < pixelDelay) return;
+        lastPixelTime = now;
+
+        const pixel = document.createElement('span');
+        const size = Math.random() > 0.72 ? 12 : 8;
+        const offsetX = (Math.random() - 0.5) * 16;
+        const offsetY = (Math.random() - 0.5) * 12;
+
+        pixel.className = 'cursor-pixel';
+        pixel.style.width = `${size}px`;
+        pixel.style.height = `${size}px`;
+        pixel.style.left = `${event.clientX + offsetX}px`;
+        pixel.style.top = `${event.clientY + offsetY}px`;
+        pixel.style.setProperty('--pixel-fall', `${22 + Math.random() * 22}px`);
+        pixel.style.setProperty('--pixel-drift', `${(Math.random() - 0.5) * 18}px`);
+
+        document.body.appendChild(pixel);
+        pixel.addEventListener('animationend', () => pixel.remove(), { once: true });
+    }, { passive: true });
+}
+
+//initCursorPixelTrail();
+
 // Scroll indicator
 const scrollIndicator = document.getElementById('scrollIndicator');
 if (scrollIndicator) {
@@ -63,7 +99,7 @@ if (mobileMenu && navLinks) {
         }
     });
 
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    document.querySelectorAll('a[href^="#"]:not(.member-modal-linkedin):not(.member-modal-instagram)').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
             const target = document.querySelector(this.getAttribute('href'));
@@ -148,7 +184,223 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    initExecomProfileModal();
 });
+
+const execomLinkedInMap = {
+    '98522526': 'https://www.linkedin.com/in/minu-joy-32304312a',
+    '102554882': 'https://www.linkedin.com/in/eldhose-p-sim/',
+    '100089861': 'https://www.linkedin.com/in/adarsh-k-subash-43b92a290',
+    '100480466': 'https://www.linkedin.com/in/adithya-mohan-336877323',
+    '102227882': 'https://www.linkedin.com/in/adwaith-sabu-47a565291',
+    '100091943': 'https://www.linkedin.com/in/afi-eldho-a6b067291',
+    '100475266': 'https://www.linkedin.com/in/albert-aji-913704327',
+    '99897401': 'https://www.linkedin.com/in/albin-eldose-32b249227',
+    '100084448': 'https://www.linkedin.com/in/alen-basil-61a170291',
+    '100089463': 'https://www.linkedin.com/in/anand-s-9a7a78284',
+    '101601734': 'https://www.linkedin.com/in/anna-eldho-a70666379',
+    '101681141': 'https://www.linkedin.com/in/basil-joy-b97964274',
+    '100475335': 'https://www.linkedin.com/in/ceeya-sarah-varghese',
+    '100071889': 'https://www.linkedin.com/in/delna-mariya-saji-885959290',
+    '100475333': 'https://www.linkedin.com/in/faniz-fathima-p-a-b19782327',
+    '100086227': 'https://www.linkedin.com/in/grace-mary-eldo-516124291',
+    '100475275': 'https://www.linkedin.com/in/jovanshaji',
+    '101585748': 'https://www.linkedin.com/in/krishnendubnair',
+    '101636329': 'https://www.linkedin.com/in/manna-elsa-thomas-mannil-0a2a75327',
+    '101540315': 'https://www.linkedin.com/in/meldrin-mary-t-j-a485a6350',
+    '102211314': 'https://www.linkedin.com/in/nadhir-shafi-8a2a19276',
+    '101634509': 'https://www.linkedin.com/in/neswin-easter-b49282379',
+    '101585841': 'https://www.linkedin.com/in/noel-p-sony-4aa08037a',
+    '102305699': 'https://www.linkedin.com/in/sona-benson-603313419',
+    '100085274': 'https://www.linkedin.com/in/syno-shaji-kurian-50a069291',
+    '99897081': 'https://www.linkedin.com/in/tisa-tijo-ab3068291',
+    '102246994': 'https://www.linkedin.com/in/sharon-martin-baa12b340'
+};
+
+const execomInstagramMap = {
+    '100089861': 'https://www.instagram.com/adarsh._vk18?igsh=cnhrZXo1bHZ1a3Zq',
+    '100480466': 'https://www.instagram.com/adiithya.m?igsh=ZHhjdDZxbWdoZDli&utm_source=qr',
+    '100475266': 'https://www.instagram.com/__.albert._____?igsh=MWZsbzQ3MGd6dWlicg==',
+    '99897401': 'https://www.instagram.com/___albine?igsh=MWtxMXgzb21ucnljbg==',
+    '101681141': 'https://www.instagram.com/___.basil._?igsh=MTFsMDBuNmZ6MGQxcw%3D%3D&utm_source=qr',
+    '100475335': 'https://www.instagram.com/_cee.yaa_?igsh=OGd4Y253MHZ2dnFq',
+    '100086227': 'https://www.instagram.com/_g.raceee_?igsh=MTBwNTdza3p4YjdxMg==',
+    '100475275': 'https://www.instagram.com/jovan.shaji?igsh=MTllZ2k4OHNtcndvOQ==',
+    '101636329': 'https://www.instagram.com/manna_elsa_?igsh=MTcxMjN3aXB0cjRxMA==',
+    '102211314': 'https://www.instagram.com/nadhir_shafi?igsh=MWhtZXZqd3MzN3RqbA==',
+    '101634509': 'https://www.instagram.com/its_me_neswin?igsh=MXUzdjk0Mm03Y2xpOA==',
+    '102305699': 'https://www.instagram.com/_celine_sona_?igsh=MWFoeTI1cWVjczU0Yg==',
+    '99897081': 'https://www.instagram.com/tisa_tijo?igsh=MXN2d2s0dzdhczJieQ=='
+};
+
+function normalizeLinkedInUrl(url) {
+    if (!url) return '';
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    return `https://${url.replace(/^\/\//, '')}`;
+}
+
+function normalizeInstagramUrl(url) {
+    if (!url) return '';
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    return `https://${url.replace(/^\/\//, '')}`;
+}
+
+
+function findExecomMemberById(membershipId) {
+    if (!membershipId) return null;
+    return document.querySelector(`.team-grid.active .team-member[data-membership-id="${membershipId}"]`)
+        || document.querySelector(`.team-member[data-membership-id="${membershipId}"]`);
+}
+
+function activateExecomTeamForMember(memberEl) {
+    const grid = memberEl.closest('.team-grid');
+    if (!grid || grid.classList.contains('active')) return;
+
+    const yearValue = grid.id.replace('team-', '');
+    const radio = document.getElementById(`year-${yearValue}`);
+    if (!radio) return;
+
+    radio.checked = true;
+    document.querySelectorAll('.team-grid').forEach(teamGrid => teamGrid.classList.remove('active'));
+    grid.classList.add('active');
+}
+
+function initExecomProfileModal() {
+    const overlay = document.getElementById('memberModalOverlay');
+    if (!overlay) return;
+
+    const modalPhoto = document.getElementById('memberModalPhoto');
+    const modalName = document.getElementById('memberModalName');
+    const modalRole = document.getElementById('memberModalRole');
+    const modalId = document.getElementById('memberModalId');
+    const modalLinkedIn = document.getElementById('memberModalLinkedIn');
+    const modalInstagram = document.getElementById('memberModalInstagram');
+    const closeBtn = document.getElementById('closeMemberModal');
+    const modalCard = overlay.querySelector('.member-modal-card');
+
+    function hideMemberModal() {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    function showMemberModal(memberEl) {
+        const membershipId = memberEl.dataset.membershipId || '';
+        const name = memberEl.querySelector('h3')?.textContent.trim() || '';
+        const role = memberEl.querySelector('.member-role')?.textContent.trim() || '';
+        const photo = memberEl.querySelector('.member-photo img');
+
+        modalPhoto.src = photo?.src || '';
+        modalPhoto.alt = photo?.alt || name;
+        modalName.textContent = name;
+        modalRole.textContent = role;
+
+        if (membershipId) {
+            modalId.textContent = `IEEE Member ID: ${membershipId}`;
+            modalId.hidden = false;
+        } else {
+            modalId.hidden = true;
+        }
+
+        const linkedInUrl = normalizeLinkedInUrl(execomLinkedInMap[membershipId]);
+        if (linkedInUrl) {
+            modalLinkedIn.href = linkedInUrl;
+            modalLinkedIn.style.display = 'inline-flex';
+        } else {
+            modalLinkedIn.style.display = 'none';
+        }
+
+        const instagramUrl = normalizeInstagramUrl(execomInstagramMap[membershipId]);
+        if (instagramUrl) {
+            modalInstagram.href = instagramUrl;
+            modalInstagram.style.display = 'inline-flex';
+        } else {
+            modalInstagram.style.display = 'none';
+        }
+
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function setExecomMemberUrl(membershipId, replace = false) {
+        const url = membershipId ? `/execom?id=${membershipId}` : '/execom';
+        const state = { execomId: membershipId || null };
+        if (replace) {
+            history.replaceState(state, '', url);
+        } else {
+            history.pushState(state, '', url);
+        }
+    }
+
+    function openMemberProfile(memberEl, updateHistory = true, replaceHistory = false) {
+        activateExecomTeamForMember(memberEl);
+        showMemberModal(memberEl);
+
+        const membershipId = memberEl.dataset.membershipId;
+        if (membershipId && updateHistory) {
+            setExecomMemberUrl(membershipId, replaceHistory);
+        }
+    }
+
+    function closeMemberProfile(updateHistory = true) {
+        hideMemberModal();
+        if (updateHistory && new URLSearchParams(window.location.search).has('id')) {
+            history.pushState({ execomId: null }, '', '/execom');
+        }
+    }
+
+    function syncMemberModalFromUrl() {
+        const membershipId = new URLSearchParams(window.location.search).get('id');
+        if (!membershipId) {
+            hideMemberModal();
+            return;
+        }
+
+        const memberEl = findExecomMemberById(membershipId);
+        if (memberEl) {
+            openMemberProfile(memberEl, false);
+        } else {
+            hideMemberModal();
+        }
+    }
+
+    document.querySelectorAll('.team-member').forEach(memberEl => {
+        memberEl.setAttribute('role', 'button');
+        memberEl.setAttribute('tabindex', '0');
+
+        memberEl.addEventListener('click', () => openMemberProfile(memberEl));
+        memberEl.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openMemberProfile(memberEl);
+            }
+        });
+    });
+
+    closeBtn.addEventListener('click', () => closeMemberProfile());
+    overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) closeMemberProfile();
+    });
+    modalCard.addEventListener('click', (event) => event.stopPropagation());
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && overlay.classList.contains('active')) {
+            closeMemberProfile();
+        }
+    });
+
+    window.addEventListener('popstate', syncMemberModalFromUrl);
+
+    const initialId = new URLSearchParams(window.location.search).get('id');
+    if (initialId) {
+        const memberEl = findExecomMemberById(initialId);
+        if (memberEl) {
+            openMemberProfile(memberEl, true, true);
+        }
+    }
+}
 
 // FAQ Toggle functionality
 document.querySelectorAll('.faq-question').forEach(question => {
@@ -283,7 +535,7 @@ const benefitsData = [
 const activitiesData = [
     {
         date: 'Nov 2023',
-        image: 'events/Signal/sps1.heic',
+        image: 'events/Signal/sps1.jpg',
         title: 'Signal 2.0',
         description: 'Flagship programme of IEEE SPS Kerala Chapter hosted by MBITS.'
     },
@@ -329,12 +581,145 @@ const activitiesData = [
         title: 'PCB Design Workshop',
         description: 'A 3 day PCB design workshop in collaboration with industrial experts.'
     },
+    {
+        date: 'Feb 2026',
+        image: 'events/ARDUINO 101 WORKSHOP/ARD.jpg',
+        title: 'ARDUINO 101 WORKSHOP',
+        description: 'A workshop introducing the fundamentals of Arduino, microcontrollers, and hands-on circuit design.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/cad/poster.png',
+        title: 'cad',
+        description: 'A CAD Lab Workshop introducing Computer-Aided Design, drawing commands, and 2D modeling.'
+    },
+    {
+        date: 'Mar 2026',
+        image: 'events/Digital System Design using Verilog CASS event/Posters & videos/USING VERILOG.png',
+        title: 'Digital System Design using Verilog CASS event',
+        description: 'A workshop on digital system design using Verilog HDL, focusing on VLSI design fundamentals.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/Electrical Quiz Competition/poster.jpg',
+        title: 'Electrical Quiz Competition',
+        description: 'A competitive quiz evaluating students\' knowledge in circuit theory, electronics, and technical awareness.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/Hack,Demo,Defend/poster.png',
+        title: 'Hack,Demo,Defend',
+        description: 'A hands-on workshop focused on cybersecurity fundamentals, ethical hacking, and defense strategies.'
+    },
+    {
+        date: 'Apr 2026',
+        image: 'events/IEEE SPS Scholarship Guidance Session/poster.jpeg',
+        title: 'IEEE SPS Scholarship Guidance Session',
+        description: 'An informative session providing guidance on IEEE SPS scholarships, eligibility, and application procedures.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/PI STARK - Raspberry Pi Workshop/poster.jpeg',
+        title: 'PI STARK - Raspberry Pi Workshop',
+        description: 'An introduction to Raspberry Pi architecture, programming, IoT applications, and GPIO interfacing.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/Poster and Logo making competition/poster.jpg',
+        title: 'Poster and Logo making competition',
+        description: 'A creative competition to design posters and logos based on engineering and tech fest themes.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/SKYFORGE_ DRONE WORKSHOP/SKY1.jpg',
+        title: 'SKYFORGE_ DRONE WORKSHOP',
+        description: 'A workshop introducing drone technology fundamentals, quadcopter assembly, and operation.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/Think Tank (Ideathon)/poster.jpg',
+        title: 'Think Tank (Ideathon)',
+        description: 'An ideathon promoting innovative thinking, technical creativity, and practical problem-solving.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/VIBE.jpg',
+        title: 'Vibe.exe',
+        description: 'A hands-on workshop on modern web development practices, emerging technologies, and IT industry trends.'
+    },
+    {
+        date: 'Apr 2026',
+        image: 'events/Vishu Photography Contest/Poster.jpg',
+        title: 'Vishu Photography Contest',
+        description: 'A creative photography contest celebrating the festive spirit of Vishu through capture of moments.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/VOLTERA- Bulb Making Workshop/poster.jpeg',
+        title: 'VOLTERA- Bulb Making Workshop',
+        description: 'A practical, hands-on workshop covering bulb assembly, lighting technology, and safety practices.'
+    },
+    {
+        date: 'Feb 2026',
+        image: 'events/wiring wizard/poster.png',
+        title: 'wiring wizard',
+        description: 'A technical wiring competition testing students\' circuit design, speed, accuracy, and safety adherence.'
+    },
+/*    {
+        date: 'Jun 2026',
+        image: 'events/GIT.webp',
+        title: 'Introduction to Git and Github',
+        description: 'A hands-on workshop covering the fundamentals of version control, branching, merging, and collaborative workflows.'
+    },*/
+    {
+        date: 'Jun 2025',
+        image: 'events/innformatyka.jpg',
+        title: 'Quantum Computing Webinar',
+        description: 'A webinar exploring the fundamentals of quantum computing and its potential applications in various fields.'
+    },
+    {
+        date: 'Dec 2025',
+        image: 'events/KHM.webp',
+        title: 'Kochi Hub Meet 2025',
+        description: 'The IEEE Kochi Hub Meet is a flagship student engineering and networking event held on December 13–14, 2025 at the Mar Baselios Institute of Science and Technology (MBITS) in Kerala.'
+    },
+    {
+        date: 'Jun 2025',
+        image: 'events/linkdn.jpg',
+        title: 'Linkdin profile building',
+        description: 'A webinar covering the fundamentals of building LinkedIn profile and optimization'
+    },
+    {
+        date: 'Jul 2025',
+        image: 'events/Mech.jpg',
+        title: 'Mechmania',
+        description: 'Training session for women in handling vehicle breakdown'
+    },
+    {
+        date: 'Jun 2026',
+        image: 'events/skillhunr.webp',
+        title: 'Skill Hunt',
+        description: 'A session on Technical interview skills '
+    },
+    {
+        date: 'Jan 2026',
+        image: 'events/solutio.webp',
+        title: 'Solutio',
+        description: 'A RFID based project competetion in collabration with IEEE RFID Kerala Chapter '
+    },
+    {
+        date: 'Apr 2026',
+        image: 'events/Spsday.webp',
+        title: 'Poster Design Competition',
+        description: 'A poster design competition in collabration with IEEE Signal Processing Society Kerala Chapter '
+    }
+
 ];
 
 // Function to create infinite loop for benefits
 function createInfiniteBenefitsLoop() {
     const benefitsTrack = document.getElementById('benefitsTrack');
-    if(!benefitsTrack) return;
+    if (!benefitsTrack) return;
     const copies = 3;
     const colors = ['bg-pink', 'bg-blue', 'bg-lime', 'bg-yellow', 'bg-lavender'];
 
@@ -357,13 +742,34 @@ function createInfiniteBenefitsLoop() {
     }
 }
 
-// Function to render normal distribution of activities
-function renderActivitiesGrid() {
+// Parse event date strings like "Apr 2026", "Nov 2023" into real Date objects
+function parseEventDate(dateStr) {
+    const months = {
+        'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5,
+        'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11
+    };
+    if (!dateStr) return new Date(0);
+    const parts = dateStr.trim().split(' ');
+    if (parts.length < 2) return new Date(0);
+    const month = months[parts[0].toLowerCase().slice(0, 3)];
+    const year = parseInt(parts[1]);
+    if (month === undefined || isNaN(year)) return new Date(0);
+    return new Date(year, month, 1);
+}
+
+// Sort events array newest first by their date field
+function sortByDateDesc(events) {
+    return [...events].sort((a, b) => parseEventDate(b.date) - parseEventDate(a.date));
+}
+
+// Function to render activities grid from a data array
+function renderActivitiesGrid(activities) {
     const eventsGrid = document.getElementById('eventsGrid');
-    if(!eventsGrid) return;
+    if (!eventsGrid) return;
     const colors = ['bg-yellow', 'bg-lime', 'bg-pink', 'bg-lavender', 'bg-blue'];
 
-    activitiesData.forEach((activity, index) => {
+    eventsGrid.innerHTML = '';
+    activities.forEach((activity, index) => {
         const activityCard = document.createElement('div');
         const colorClass = colors[index % colors.length];
         activityCard.className = `activity-card brutal-card ${colorClass}`;
@@ -382,7 +788,166 @@ function renderActivitiesGrid() {
     });
 }
 
+// Load activities from Supabase (fallback to hardcoded if empty/error)
+async function loadActivitiesFromSupabase() {
+    // Only run if eventsGrid exists on this page
+    if (!document.getElementById('eventsGrid')) return;
+
+    // Show loading state
+    const eventsGrid = document.getElementById('eventsGrid');
+    eventsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:3rem;"><p style="font-weight:600;">Loading events...</p></div>`;
+
+    try {
+        if (typeof supabaseClient === 'undefined') throw new Error('Supabase not loaded');
+
+        const { data, error } = await supabaseClient
+            .from('events')
+            .select('id, date, title, description, image')
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+            // Sort by the actual event date field (newest first)
+            renderActivitiesGrid(sortByDateDesc(data));
+        } else {
+            // Supabase table empty — show hardcoded defaults sorted by date
+            renderActivitiesGrid(sortByDateDesc(activitiesData));
+        }
+    } catch (err) {
+        console.warn('Supabase events fetch failed, using defaults:', err.message);
+        renderActivitiesGrid(sortByDateDesc(activitiesData));
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     createInfiniteBenefitsLoop();
-    renderActivitiesGrid();
+    loadActivitiesFromSupabase();
+    initAIChatbot();
 });
+
+const GEMINI_API_KEY = 'PASTE_YOUR_GEMINI_API_KEY_HERE';
+const GEMINI_MODEL = 'gemini-2.0-flash';
+
+const ieeeMbitsContext = `
+You are the IEEE MBITS website assistant.
+Answer briefly, politely, and helpfully for visitors of IEEE Student Branch at Mar Baselios Institute of Technology and Science, Kothamangalam, Kerala.
+
+For questions specifically about IEEE MBITS (such as local executives, local events, or operations), rely on these known facts:
+- IEEE MBITS Student Branch was established on 3 July 2022.
+- Contact email: ieeesbmbits@gmail.com.
+- Phone: +91 7907863486.
+- Active groups include SPS, CASS, WIE, Computer Society, and Sensors Council.
+- The branch organizes workshops, guest lectures, hackathons, research activities, networking events, and innovation programs.
+- For joining, direct users to the Join Now page.
+
+You must recognize, explain, and answer questions about specific terms:
+- MYOSA: Stands for "Make Your Own Sensors Applications". It is a modular, plug-and-play, open-source multi-sensor hardware/software system designed by the IEEE Sensors Council for learning sensor technology and building smart IoT applications. Since IEEE MBITS SB has an active Sensors Council Student Branch Chapter, visitors can build projects using the MYOSA ecosystem.
+- IEEEXtreme: A global virtual 24-hour programming hackathon/competition for IEEE student members.
+- LINK: Local Integrated Network of Kerala IEEE Students.
+- Kochi Subsection: The local subsection under the IEEE Kerala Section which guides the MBITS Student Branch.
+
+For general IEEE questions (such as other societies, general benefits, or general technology/engineering topics), use your general knowledge to answer them fully and accurately.
+
+Only if a question is completely unrelated to IEEE, engineering, or technology, should you politely ask the visitor to contact the branch directly at ieeesbmbits@gmail.com or +91 7907863486.
+`;
+
+function initAIChatbot() {
+    const aiChatbot = document.getElementById('aiChatbot');
+    const aiChatbotToggle = document.getElementById('aiChatbotToggle');
+    const aiChatbotClose = document.getElementById('aiChatbotClose');
+    const aiChatbotForm = document.getElementById('aiChatbotForm');
+    const aiChatbotInput = document.getElementById('aiChatbotInput');
+    const aiChatbotMessages = document.getElementById('aiChatbotMessages');
+
+    if (!aiChatbot || !aiChatbotToggle || !aiChatbotClose || !aiChatbotForm || !aiChatbotInput || !aiChatbotMessages) {
+        return;
+    }
+
+    function addAIMessage(text, sender) {
+        const message = document.createElement('div');
+        message.className = `ai-message ${sender}`;
+        message.textContent = text;
+        aiChatbotMessages.appendChild(message);
+        aiChatbotMessages.scrollTop = aiChatbotMessages.scrollHeight;
+        return message;
+    }
+
+    async function askGemini(userMessage) {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        role: 'user',
+                        parts: [
+                            {
+                                text: `Visitor question: ${userMessage}`
+                            }
+                        ]
+                    }
+                ],
+                system_instruction: {
+                    parts: [
+                        {
+                            text: ieeeMbitsContext
+                        }
+                    ]
+                },
+                tools: [
+                    {
+                        google_search: {}
+                    }
+                ]
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            const errorMessage = data.error?.message || 'Gemini API request failed.';
+            throw new Error(errorMessage);
+        }
+
+        return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+            || 'I could not generate a response. Please try again.';
+    }
+
+    aiChatbotToggle.addEventListener('click', () => {
+        aiChatbot.classList.add('open');
+        aiChatbotInput.focus();
+    });
+
+    aiChatbotClose.addEventListener('click', () => {
+        aiChatbot.classList.remove('open');
+    });
+
+    aiChatbotForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const userMessage = aiChatbotInput.value.trim();
+        if (!userMessage) return;
+
+        addAIMessage(userMessage, 'user');
+        aiChatbotInput.value = '';
+        aiChatbotInput.disabled = true;
+
+        const loadingMessage = addAIMessage('Thinking...', 'bot');
+
+        try {
+            if (!GEMINI_API_KEY || GEMINI_API_KEY === 'PASTE_YOUR_GEMINI_API_KEY_HERE') {
+                throw new Error('Add your Gemini API key in script.js first.');
+            }
+
+            loadingMessage.textContent = await askGemini(userMessage);
+        } catch (error) {
+            loadingMessage.textContent = `Sorry, ${error.message}`;
+        } finally {
+            aiChatbotInput.disabled = false;
+            aiChatbotInput.focus();
+        }
+    });
+}
