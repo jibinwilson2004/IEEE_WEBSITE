@@ -1019,11 +1019,14 @@ function initSupportForm() {
         const originalBtnText = submitBtn ? submitBtn.innerText : 'Submit';
 
         const fullName = document.getElementById('fullName')?.value.trim() || '';
+        const phone = document.getElementById('phone')?.value.trim() || '';
         const email = document.getElementById('email')?.value.trim() || '';
+        const department = document.getElementById('department')?.value.trim() || '';
+        const semester = document.getElementById('semester')?.value.trim() || '';
         const message = document.getElementById('message')?.value.trim() || '';
 
-        if (!fullName || !email) {
-            showPopup('Required Fields Missing', 'Please fill in your name and email address.');
+        if (!fullName || !phone || !email || !department || !semester) {
+            showPopup('Required Fields Missing', 'Please fill in your Name, Phone Number, Email, Department, and Semester.');
             return;
         }
 
@@ -1038,7 +1041,7 @@ function initSupportForm() {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ fullName, email, message })
+                body: JSON.stringify({ fullName, phone, email, department, semester, message })
             });
 
             const data = await response.json();
