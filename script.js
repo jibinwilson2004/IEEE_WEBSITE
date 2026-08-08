@@ -1049,7 +1049,7 @@ function initSupportForm() {
             if (response.ok && data.success) {
                 showPopup(
                     'Support Request Sent!',
-                    `Thank you, ${fullName}! Your query has been submitted to IEEE MBITS team. A confirmation email has been sent to ${email}.`
+                    `Thank you, ${fullName}! Your query has been submitted to IEEE MBITS team. A confirmation email with the attached Support Document has been sent to ${email}.\n\nPlease refer to the support doc — our team will contact you soon!`
                 );
                 joinForm.reset();
             } else {

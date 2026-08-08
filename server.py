@@ -131,7 +131,7 @@ def create_user_html_email(full_name, phone, user_email, department, semester, u
     <div class="body-content">
       <div class="greeting">Dear {full_name},</div>
       <p class="intro-text">
-        Thank you for contacting the <strong>IEEE MBITS Student Branch</strong>. We have successfully received your support request and our Executive Committee team will review your query and get back to you shortly.
+        Thank you for contacting the <strong>IEEE MBITS Student Branch</strong>. We have successfully received your support request. <strong>Please refer to the attached Support Document for complete details — our team will contact you soon!</strong>
       </p>
 
       <div class="details-box">
@@ -160,8 +160,8 @@ def create_user_html_email(full_name, phone, user_email, department, semester, u
       </div>
 
       <div class="pdf-attachment-box">
-        <div class="pdf-title">📎 Attached Membership Support Document</div>
-        <div class="pdf-desc">We have attached the official <strong>IEEE SB MBITS Membership Support Guide (join.pdf)</strong> to this email for your reference.</div>
+        <div class="pdf-title">📎 Attached Support Document</div>
+        <div class="pdf-desc">Please refer to the attached <strong>IEEE SB MBITS Support Document (PDF)</strong> for complete membership details. Our team will contact you soon!</div>
       </div>
 
       <div class="cta-wrapper">
