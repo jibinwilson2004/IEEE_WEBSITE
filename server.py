@@ -29,7 +29,8 @@ def create_admin_html_email(full_name, phone, user_email, department, semester, 
   
   .badge-tag {{ display: inline-block; background-color: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 22px; border: 1px solid #bfdbfe; }}
   
-  .details-table {{ width: 100%; border-collapse: collapse; margin-bottom: 28px; border-radius: 6px; overflow: hidden; border: 1px solid #e2e8f0; }}
+  .details-table {{ width: 100%; border-collapse: collapse; margin-bottom: 28px; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1; }}
+  .details-table th {{ background-color: #f8fafc; padding: 12px 18px; text-align: left; font-size: 12px; font-weight: 700; color: #005696; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #cbd5e1; }}
   .details-table td {{ padding: 13px 18px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }}
   .details-table tr:last-child td {{ border-bottom: none; }}
   .label-col {{ font-weight: 700; color: #475569; background-color: #f8fafc; width: 34%; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }}
@@ -50,41 +51,43 @@ def create_admin_html_email(full_name, phone, user_email, department, semester, 
       <div class="header-subtitle">Executive Committee Support Notification</div>
     </div>
     <div class="body-content">
-      <div class="badge-tag">&bull; Official Form Submission Log</div>
+      <div class="badge-tag">&bull; OFFICIAL FORM SUBMISSION LOG</div>
       
       <table class="details-table">
-        <tr>
-          <td class="label-col">Full Name</td>
-          <td class="value-col"><strong>{full_name}</strong></td>
-        </tr>
-        <tr>
-          <td class="label-col">Email Address</td>
-          <td class="value-col"><a href="mailto:{user_email}" style="color: #005696; text-decoration: none; font-weight: 700;">{user_email}</a></td>
-        </tr>
-        <tr>
-          <td class="label-col">Contact Phone</td>
-          <td class="value-col"><a href="tel:{phone}" style="color: #005696; text-decoration: none; font-weight: 700;">{phone}</a></td>
-        </tr>
-        <tr>
-          <td class="label-col">Department</td>
-          <td class="value-col">{department}</td>
-        </tr>
-        <tr>
-          <td class="label-col">Semester</td>
-          <td class="value-col">{semester}</td>
-        </tr>
-        <tr>
-          <td class="label-col">Submission Time</td>
-          <td class="value-col" style="color: #64748b; font-size: 13px;">{timestamp_str}</td>
-        </tr>
+        <thead>
+          <tr>
+            <th colspan="2">OFFICIAL FORM SUBMISSION LOG &bull; {timestamp_str}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label-col">Full Name</td>
+            <td class="value-col"><strong>{full_name}</strong></td>
+          </tr>
+          <tr>
+            <td class="label-col">Email Address</td>
+            <td class="value-col"><a href="mailto:{user_email}" style="color: #005696; text-decoration: none; font-weight: 700;">{user_email}</a></td>
+          </tr>
+          <tr>
+            <td class="label-col">Contact Phone</td>
+            <td class="value-col"><a href="tel:{phone}" style="color: #005696; text-decoration: none; font-weight: 700;">{phone}</a></td>
+          </tr>
+          <tr>
+            <td class="label-col">Department</td>
+            <td class="value-col">{department}</td>
+          </tr>
+          <tr>
+            <td class="label-col">Semester</td>
+            <td class="value-col">{semester}</td>
+          </tr>
+        </tbody>
       </table>
 
       <div class="inquiry-card">
         <div class="inquiry-meta">
-          <span>OFFICIAL INQUIRY RECORD</span>
+          <span>SUBMITTED QUERY MESSAGE</span>
           <span style="color: #64748b; font-weight: 600;">STATUS: PENDING REVIEW</span>
         </div>
-        <div class="inquiry-title">Submitted Query Message:</div>
         <div class="inquiry-text">{user_message}</div>
       </div>
     </div>
@@ -96,7 +99,7 @@ def create_admin_html_email(full_name, phone, user_email, department, semester, 
 </html>"""
 
 def create_user_html_email(full_name, phone, user_email, department, semester, user_message):
-    timestamp_str = datetime.datetime.now().strftime("%B %d, %Y")
+    timestamp_str = datetime.datetime.now().strftime("%B %d, %Y at %I:%M %p IST")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -115,12 +118,12 @@ def create_user_html_email(full_name, phone, user_email, department, semester, u
   .intro-text {{ font-size: 15px; color: #334155; margin-bottom: 26px; line-height: 1.7; }}
   .notice-banner {{ background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 6px; padding: 16px 18px; font-size: 14px; color: #1e40af; font-weight: 600; margin-bottom: 28px; line-height: 1.6; }}
 
-  .profile-card {{ background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 22px; margin-bottom: 28px; }}
-  .profile-header {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #005696; margin-bottom: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; display: flex; justify-content: space-between; }}
-  .profile-grid {{ width: 100%; border-collapse: collapse; }}
-  .profile-grid td {{ padding: 6px 0; font-size: 14px; }}
-  .label-cell {{ font-weight: 600; color: #64748b; width: 120px; }}
-  .val-cell {{ font-weight: 700; color: #0f172a; }}
+  .details-table {{ width: 100%; border-collapse: collapse; margin-bottom: 28px; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1; }}
+  .details-table th {{ background-color: #f8fafc; padding: 12px 18px; text-align: left; font-size: 12px; font-weight: 700; color: #005696; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #cbd5e1; }}
+  .details-table td {{ padding: 13px 18px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }}
+  .details-table tr:last-child td {{ border-bottom: none; }}
+  .label-col {{ font-weight: 700; color: #475569; background-color: #f8fafc; width: 34%; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }}
+  .value-col {{ color: #0f172a; font-weight: 600; }}
 
   .inquiry-card {{ background-color: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #005696; border-radius: 6px; padding: 22px; margin-bottom: 28px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }}
   .inquiry-header {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #005696; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }}
@@ -155,30 +158,35 @@ def create_user_html_email(full_name, phone, user_email, department, semester, u
         &bull; <strong>Action Required:</strong> Please refer to the attached official <strong>Support Document</strong> for complete membership guidance. Our team will contact you soon!
       </div>
 
-      <div class="profile-card">
-        <div class="profile-header">
-          <span>APPLICANT PROFILE RECORD</span>
-          <span style="color: #64748b;">{timestamp_str}</span>
-        </div>
-        <table class="profile-grid">
+      <table class="details-table">
+        <thead>
           <tr>
-            <td class="label-cell">Full Name:</td>
-            <td class="val-cell">{full_name}</td>
+            <th colspan="2">OFFICIAL FORM SUBMISSION LOG &bull; {timestamp_str}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label-col">Full Name</td>
+            <td class="value-col"><strong>{full_name}</strong></td>
           </tr>
           <tr>
-            <td class="label-cell">Department:</td>
-            <td class="val-cell">{department}</td>
+            <td class="label-col">Email Address</td>
+            <td class="value-col"><a href="mailto:{user_email}" style="color: #005696; text-decoration: none; font-weight: 700;">{user_email}</a></td>
           </tr>
           <tr>
-            <td class="label-cell">Semester:</td>
-            <td class="val-cell">{semester}</td>
+            <td class="label-col">Contact Phone</td>
+            <td class="value-col"><a href="tel:{phone}" style="color: #005696; text-decoration: none; font-weight: 700;">{phone}</a></td>
           </tr>
           <tr>
-            <td class="label-cell">Contact Phone:</td>
-            <td class="val-cell">{phone}</td>
+            <td class="label-col">Department</td>
+            <td class="value-col">{department}</td>
           </tr>
-        </table>
-      </div>
+          <tr>
+            <td class="label-col">Semester</td>
+            <td class="value-col">{semester}</td>
+          </tr>
+        </tbody>
+      </table>
 
       <div class="inquiry-card">
         <div class="inquiry-header">
@@ -280,7 +288,7 @@ class IEEEServerHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 response = {"success": True, "message": "Email sent successfully with PDF attachment!"}
                 self.wfile.write(json.dumps(response).encode('utf-8'))
-                print(f"[SUCCESS] Ultra-professional executive HTML email with join.pdf sent for {full_name} ({user_email})")
+                print(f"[SUCCESS] Official Form Submission Log HTML email sent for {full_name} ({user_email})")
 
             except Exception as e:
                 print(f"[ERROR] Failed to send email: {e}")
