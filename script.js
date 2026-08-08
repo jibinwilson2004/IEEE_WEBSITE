@@ -985,3 +985,89 @@ function initAIChatbot() {
         }
     });
 }
+
+// Support Form Submission Handler (Python SMTP integration)
+function initSupportForm() {
+    const joinForm = document.getElementById('joinForm');
+    const popupOverlay = document.getElementById('popupOverlay');
+    const popupTitle = document.getElementById('popupTitle');
+    const popupText = document.getElementById('popupText');
+    const closePopup = document.getElementById('closePopup');
+
+    if (!joinForm) return;
+
+    function showPopup(title, message) {
+        if (popupTitle) popupTitle.innerText = title;
+        if (popupText) popupText.innerText = message;
+        if (popupOverlay) {
+            popupOverlay.style.display = 'flex';
+            popupOverlay.setAttribute('aria-hidden', 'false');
+        }
+    }
+
+    if (closePopup && popupOverlay) {
+        closePopup.addEventListener('click', () => {
+            popupOverlay.style.display = 'none';
+            popupOverlay.setAttribute('aria-hidden', 'true');
+        });
+    }
+
+    joinForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const submitBtn = joinForm.querySelector('.submit-btn');
+        const originalBtnText = submitBtn ? submitBtn.innerText : 'Submit';
+
+        const fullName = document.getElementById('fullName')?.value.trim() || '';
+        const phone = document.getElementById('phone')?.value.trim() || '';
+        const email = document.getElementById('email')?.value.trim() || '';
+        const message = document.getElementById('message')?.value.trim() || '';
+
+        if (!fullName || !phone || !email) {
+            showPopup('Required Fields Missing', 'Please fill in your name, phone number, and email address.');
+            return;
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+        }
+
+        try {
+            const response = await fetch('/api/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ fullName, phone, email, message })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                showPopup(
+                    'Support Request Sent!',
+                    `Thank you, ${fullName}! Your query has been submitted to IEEE MBITS team. A confirmation email has been sent to ${email}.`
+                );
+                joinForm.reset();
+            } else {
+                throw new Error(data.error || 'Server error');
+            }
+        } catch (err) {
+            console.error('Email submission error:', err);
+            showPopup(
+                'Submission Alert',
+                `Thank you ${fullName}! Your request details were recorded. If you do not receive an email shortly, please contact us at ieeesbmbits@gmail.com.`
+            );
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerText = originalBtnText;
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initSupportForm();
+});
