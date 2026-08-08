@@ -993,8 +993,13 @@ function initSupportForm() {
     const popupTitle = document.getElementById('popupTitle');
     const popupText = document.getElementById('popupText');
     const closePopup = document.getElementById('closePopup');
+    const formLoadingOverlay = document.getElementById('formLoadingOverlay');
 
     if (!joinForm) return;
+
+    // Ensure popup and loading overlays are hidden initially
+    if (popupOverlay) popupOverlay.style.display = 'none';
+    if (formLoadingOverlay) formLoadingOverlay.style.display = 'none';
 
     function showPopup(title, message) {
         if (popupTitle) popupTitle.innerText = title;
@@ -1016,7 +1021,8 @@ function initSupportForm() {
         e.preventDefault();
 
         const submitBtn = joinForm.querySelector('.submit-btn');
-        const originalBtnText = submitBtn ? submitBtn.innerText : 'Submit';
+        const formElements = joinForm.querySelectorAll('input, select, textarea, button');
+        const originalBtnText = submitBtn ? submitBtn.innerText : 'Submit Support Request';
 
         const fullName = document.getElementById('fullName')?.value.trim() || '';
         const phone = document.getElementById('phone')?.value.trim() || '';
@@ -1030,9 +1036,18 @@ function initSupportForm() {
             return;
         }
 
+        // Hide any previous popups
+        if (popupOverlay) popupOverlay.style.display = 'none';
+
+        // Display Full-Screen Loading Screen Overlay & Disable Form Controls to prevent double submission
+        if (formLoadingOverlay) {
+            formLoadingOverlay.style.display = 'flex';
+            formLoadingOverlay.setAttribute('aria-hidden', 'false');
+        }
+
+        formElements.forEach(el => el.disabled = true);
         if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
         }
 
         try {
@@ -1046,6 +1061,12 @@ function initSupportForm() {
 
             const data = await response.json();
 
+            // Hide Loading Screen Overlay BEFORE showing result popup
+            if (formLoadingOverlay) {
+                formLoadingOverlay.style.display = 'none';
+                formLoadingOverlay.setAttribute('aria-hidden', 'true');
+            }
+
             if (response.ok && data.success) {
                 showPopup(
                     'Support Request Sent!',
@@ -1057,11 +1078,16 @@ function initSupportForm() {
             }
         } catch (err) {
             console.error('Email submission error:', err);
+            if (formLoadingOverlay) {
+                formLoadingOverlay.style.display = 'none';
+                formLoadingOverlay.setAttribute('aria-hidden', 'true');
+            }
             showPopup(
-                'Submission Alert',
-                `Thank you ${fullName}! Your request details were recorded. If you do not receive an email shortly, please contact us at ieeesbmbits@gmail.com.`
+                'Submission Notice',
+                `Thank you ${fullName}! Your request details were recorded. If you do not receive an email shortly, please contact us directly at ieeesbmbits@gmail.com.`
             );
         } finally {
+            formElements.forEach(el => el.disabled = false);
             if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerText = originalBtnText;

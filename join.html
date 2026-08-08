@@ -247,6 +247,54 @@
             .submit-btn {
                 padding: 0.8rem 1.5rem;
                 font-size: 1rem;
+            .form-loading-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.75);
+                backdrop-filter: blur(5px);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .form-loading-card {
+                background: #ffde59;
+                border: 4px solid #000;
+                box-shadow: 10px 10px 0px #000;
+                padding: 2.5rem 2rem;
+                max-width: 460px;
+                width: 100%;
+                text-align: center;
+                animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+
+            .form-loading-card .loading-spinner {
+                font-size: 3.5rem;
+                color: #000;
+                margin-bottom: 1.2rem;
+            }
+
+            .form-loading-card h3 {
+                font-family: 'Orbitron', sans-serif;
+                font-size: 1.4rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                margin-bottom: 0.8rem;
+                color: #000;
+            }
+
+            .form-loading-card p {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: #111;
+                line-height: 1.5;
+                margin: 0;
             }
         }
     </style>
@@ -573,7 +621,16 @@
         </div>
     </div>
 
-    <div class="popup-overlay" id="popupOverlay" aria-hidden="true">
+    <!-- Form Loading Screen Overlay -->
+    <div class="form-loading-overlay" id="formLoadingOverlay" aria-hidden="true" style="display: none;">
+        <div class="form-loading-card">
+            <div class="loading-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+            <h3>Submitting Support Request</h3>
+            <p>Please wait while your query is being registered and membership documentation is dispatched. Do not resubmit or refresh the page.</p>
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="popupOverlay" aria-hidden="true" style="display: none;">
         <div class="popup-card" id="popupCard" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
             <button type="button" class="close-popup" id="closePopup" aria-label="Close popup">×</button>
             <h3 id="popupTitle">Submission Status</h3>
