@@ -7,9 +7,9 @@ import os
 import datetime
 
 PORT = 8080
-SENDER_EMAIL = "ieeesbmbits@gmail.com"
-APP_PASSWORD = "hopfmpyjnuxmpcde"
-CC_EMAILS = "ieeesbmbits@gmail.com, ieeesbmbits@mbits.ac.in"
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "ieeesbmbits@gmail.com")
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "hopfmpyjnuxmpcde")
+CC_EMAILS = os.environ.get("CC_EMAILS", "ieeesbmbits@gmail.com, ieeesbmbits@mbits.ac.in")
 PDF_FILE_NAME = "join.pdf"
 
 def create_executive_html_email(full_name, phone, user_email, department, semester, user_message):
