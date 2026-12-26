@@ -986,10 +986,11 @@ function initAIChatbot() {
     });
 }
 
-// Support Form Submission Handler (Python SMTP integration)
+// Support Form Submission Handler (Cloudflare Pages Function + Resend API)
 function initSupportForm() {
     const joinForm = document.getElementById('joinForm');
     const popupOverlay = document.getElementById('popupOverlay');
+    const popupCard = document.getElementById('popupCard');
     const popupTitle = document.getElementById('popupTitle');
     const popupText = document.getElementById('popupText');
     const closePopup = document.getElementById('closePopup');
@@ -1001,19 +1002,31 @@ function initSupportForm() {
     if (popupOverlay) popupOverlay.style.display = 'none';
     if (formLoadingOverlay) formLoadingOverlay.style.display = 'none';
 
-    function showPopup(title, message) {
+    function hidePopup() {
+        if (!popupOverlay) return;
+        popupOverlay.style.display = 'none';
+        popupOverlay.classList.remove('active');
+        popupOverlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function showPopup(title, message, type = 'success') {
         if (popupTitle) popupTitle.innerText = title;
         if (popupText) popupText.innerText = message;
+        if (popupCard) {
+            popupCard.classList.remove('success', 'error');
+            popupCard.classList.add(type === 'error' ? 'error' : 'success');
+        }
         if (popupOverlay) {
             popupOverlay.style.display = 'flex';
+            popupOverlay.classList.add('active');
             popupOverlay.setAttribute('aria-hidden', 'false');
         }
     }
 
     if (closePopup && popupOverlay) {
-        closePopup.addEventListener('click', () => {
-            popupOverlay.style.display = 'none';
-            popupOverlay.setAttribute('aria-hidden', 'true');
+        closePopup.addEventListener('click', hidePopup);
+        popupOverlay.addEventListener('click', (event) => {
+            if (event.target === popupOverlay) hidePopup();
         });
     }
 
@@ -1032,12 +1045,17 @@ function initSupportForm() {
         const message = document.getElementById('message')?.value.trim() || '';
 
         if (!fullName || !phone || !email || !department || !semester) {
-            showPopup('Required Fields Missing', 'Please fill in your Name, Phone Number, Email, Department, and Semester.');
+            showPopup('Required Fields Missing', 'Please fill in your Name, Phone Number, Email, Department, and Semester.', 'error');
+            return;
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+            showPopup('Invalid Phone Number', 'Please enter a valid 10-digit phone number.', 'error');
             return;
         }
 
         // Hide any previous popups
-        if (popupOverlay) popupOverlay.style.display = 'none';
+        hidePopup();
 
         // Display Full-Screen Loading Screen Overlay & Disable Form Controls to prevent double submission
         if (formLoadingOverlay) {
@@ -1059,7 +1077,8 @@ function initSupportForm() {
                 body: JSON.stringify({ fullName, phone, email, department, semester, message })
             });
 
-            const data = await response.json();
+            const contentType = response.headers.get('content-type') || '';
+            const data = contentType.includes('application/json') ? await response.json() : null;
 
             // Hide Loading Screen Overlay BEFORE showing result popup
             if (formLoadingOverlay) {
@@ -1067,14 +1086,15 @@ function initSupportForm() {
                 formLoadingOverlay.setAttribute('aria-hidden', 'true');
             }
 
-            if (response.ok && data.success) {
+            if (response.ok && data?.success) {
                 showPopup(
                     'Support Request Sent!',
-                    `Thank you, ${fullName}! Your query has been submitted to IEEE MBITS team. A confirmation email with the attached Support Document has been sent to ${email}.\n\nPlease refer to the support doc — our team will contact you soon!`
+                    `Thank you, ${fullName}! Your support request has been sent to the IEEE MBITS team. Our team will contact you soon at ${email}.`,
+                    'success'
                 );
                 joinForm.reset();
             } else {
-                throw new Error(data.error || 'Server error');
+                throw new Error(data?.error || `Server error (${response.status})`);
             }
         } catch (err) {
             console.error('Email submission error:', err);
@@ -1083,8 +1103,9 @@ function initSupportForm() {
                 formLoadingOverlay.setAttribute('aria-hidden', 'true');
             }
             showPopup(
-                'Submission Notice',
-                `Thank you ${fullName}! Your request details were recorded. If you do not receive an email shortly, please contact us directly at ieeesbmbits@gmail.com.`
+                'Submission Failed',
+                `Sorry ${fullName}, we could not send your request right now. Please try again later or email us directly at ieeesbmbits@gmail.com.`,
+                'error'
             );
         } finally {
             formElements.forEach(el => el.disabled = false);

@@ -1,0 +1,5 @@
+# Local Cloudflare Pages Functions secrets (copy to .dev.vars for local testing with Wrangler).
+# Add these same variables in Cloudflare Dashboard -> Pages -> Settings -> Variables and Secrets.
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxx
+RESEND_FROM_EMAIL=IEEE SB MBITS <noreply@ieeembits.com>
+TO_EMAILS=ieeesbmbits@gmail.com,ieeesbmbits@mbits.ac.in
